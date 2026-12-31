@@ -28,57 +28,47 @@
 #define fre freopen("rental.in","r",stdin),freopen("rental.out","w",stdout)
 #define arr array 
 using namespace std;
-ll min_or(vector<ll> &a,ll k){
-    ll mask = (1ll<<20)-1;
+ll rec(vector<ll> &a,ll bit,ll k){
+    if(bit<0)
+        return 0;
+    
+    vector<ll> a0,a1;
 
-    for(ll b=19;b>=0;b--){
-        ll cand = mask ^ (1ll<<b);
-        ll cnt=0;
-        for(auto x:a){
-            if((x & ~cand) == 0)
-                cnt++;
-        }
-        if(cnt>=k)
-            mask = cand;
+    for(auto e:a){
+        if(e & (1ll<<bit))
+            a1.pb(e);
+        else
+            a0.pb(e);
     }
-    return mask;
+
+
+
+    ll ans=1e19;
+
+    if(a1.size()>=k)
+        ans=min(ans,rec(a1,bit-1,k));
+    
+    if(a0.size()>=k)
+        ans=min(ans,rec(a0,bit-1,k));
+    
+    if(a1.size()<k && a0.size()<k)
+        ans=min(ans,(1ll<<bit)+rec(a,bit-1,k));
+
+    return ans;
 }
 void solve(ll tc){
     ll n,k;
     cin>>n>>k;
+
     vector<ll> a(n);
 
     for(ll i=0;i<n;i++)
         cin>>a[i];
-    
-    ll ans=1e18;
-    ll and_mask=0;
-
-    vector<ll> pool = a;
-
-    for(ll b=19;b>=0;b--){
-        ll cand = and_mask | (1ll<<b);
-        ll cnt=0;
-        vector<ll> new_pool;
-        for(auto x:pool){
-            if((x & cand) == cand){
-                cnt++;
-                new_pool.pb(x);
-            }
-        }
-        if(cnt>=k){
-            and_mask = cand;
-            pool = new_pool;
-        }
-    }
-
-    ans=min(ans,min_or(pool,k)-and_mask);
 
     
-    cout<<ans<<endl;
+    cout<<rec(a,19,k)<<endl;
 
-
-
+    
 
 
 }
